@@ -94,12 +94,14 @@ homebrew_casks:
     #
     # The postflight hook is GoReleaser's documented remedy for binaries that
     # are neither signed nor notarized. Without it macOS refuses to run the
-    # installed executable.
+    # installed executable. `install_steps` emits Homebrew's declarative
+    # `postflight_steps` stanza; the raw-Ruby `install` option emits the
+    # deprecated `postflight` block, which Homebrew now rejects.
     hooks:
       post:
-        install: |
-          if OS.mac?
-            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/osch"]
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/osch"]
           end
     caveats: |
       osch is not signed or notarized with an Apple Developer certificate.
